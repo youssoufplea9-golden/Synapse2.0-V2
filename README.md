@@ -1,10 +1,11 @@
 <div align="center">
-  <img src="docs/assets/synapse-brain-loop.gif" alt="A luminous 3D-style brain with cyan neural signals traveling across its folds" width="100%">
+  <img src="docs/assets/synapse-brain-loop.gif" alt="A detailed 3D human brain rotating through a full 360-degree turn under cool blue and cyan lighting" width="100%">
   <br>
   <h1>SYNAPSE 2.0</h1>
   <p><strong>Brain MRI Research Workspace</strong></p>
-  <p>Thoughtful imaging workflows for academic neuroscience research.</p>
-  <p><a href="docs/assets/synapse-brain-static.png">View the static hero image</a></p>
+  <p>Thoughtful imaging workflows for academic neuroscience research, with a continuously rotating 3D anatomical brain.</p>
+  <p><a href="docs/assets/synapse-brain-static.png">View the high-resolution static fallback</a></p>
+  <p><sub>3D mesh: <a href="https://3d.nih.gov/entries/20960?version=1">Human Reference Atlas, Brain Male v1.3</a> (CC BY 4.0), based on the Allen Human Reference Atlas &ndash; 3D, 2020.</sub></p>
   <p><sub>NEUROSCIENCE &nbsp;·&nbsp; MEDICAL IMAGING &nbsp;·&nbsp; MACHINE LEARNING</sub></p>
 </div>
 
