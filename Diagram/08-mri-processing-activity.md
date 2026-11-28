@@ -17,11 +17,11 @@ flowchart TD
     Download["Read original scan from Storage"]
     Ready{"At least one model checkpoint ready?"}
     ReadUpload["Validate ML upload suffix and size;<br/>read bytes"]
-    Decode{"Decode and validate image data"}
-    Format{"Detect image encoding"}
-    Dicom["Read DICOM with pydicom"]
-    Nifti["Read NIfTI with nibabel"]
-    Raster["Read PNG/JPEG with OpenCV"]
+    Format{"Select decoder from file format"}
+    Dicom["Read DICOM pixel data with pydicom"]
+    Nifti["Read NIfTI volume with nibabel"]
+    Raster["Decode PNG/JPEG with OpenCV"]
+    Decode{"Validate decoded shape, voxel count,<br/>and finite values"}
     Normalize["Convert to supported array;<br/>normalize finite intensities"]
     Classifier{"Classifier checkpoint ready?"}
     Classify["Prepare center slice / resize / normalize;<br/>run classification"]
@@ -46,16 +46,16 @@ flowchart TD
     Claim -- No --> Invalid
     Claim -- Yes --> Download --> Ready
     Ready -- No --> NoModel --> End
-    Ready -- Yes --> ReadUpload --> Decode
+    Ready -- Yes --> ReadUpload --> Format
     ReadUpload -- Invalid or oversized --> Invalid
-    Decode -- Invalid or non-finite --> DecodeError --> End
-    Decode -- Valid --> Format
     Format --> Dicom
     Format --> Nifti
     Format --> Raster
-    Dicom --> Normalize
-    Nifti --> Normalize
-    Raster --> Normalize
+    Dicom --> Decode
+    Nifti --> Decode
+    Raster --> Decode
+    Decode -- Invalid or non-finite --> DecodeError --> End
+    Decode -- Valid --> Normalize
     Normalize --> Classifier
     Classifier -- Yes --> Classify --> Results
     Classifier -- No --> Segmenter

@@ -52,6 +52,7 @@ flowchart LR
     Registry --> Classifier
     Registry --> Segmenter
     Registry --> Checkpoints
+    Checkpoints --> Reports
     APIv1 --> Reports
     API -->|"optional task-summary route"| AI
     Auth <-->|"OAuth redirect"| OAuth

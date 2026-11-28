@@ -215,5 +215,6 @@ erDiagram
 
 - Organization slugs are globally unique; team and project identifiers are unique per organization. Membership rows are unique per organization/user and team/user; task-label rows have a composite primary key.
 - Organization roles are constrained by `app_role`; project, task, sprint, and invitation states use migration enums. MRI status and format use check constraints. Invitation roles exclude `super_admin`; task points cannot be negative, tasks cannot be their own parent, and sprint end dates cannot precede start dates.
+- Organization names, identifiers, task titles, comment text, labels, and invitation combinations have migration-defined length, format, or uniqueness constraints; the invitation token has a unique index.
 - MRI uploads are limited to 100 MiB and supported formats. `storage_path` is unique. The private bucket has Storage policies; row access is enforced by PostgreSQL RLS and organization membership.
 - `AUTH_USERS` is shown only by its referenced `id`; the Supabase-managed table is not defined by this repository's migrations. Nullable foreign keys are optional relationships.

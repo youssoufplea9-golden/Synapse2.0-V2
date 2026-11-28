@@ -27,7 +27,7 @@ Supported uploads include JPEG, PNG, DICOM, and NIfTI (`.nii` and `.nii.gz`) fil
 
 The repository layout, implementation boundaries, and source-accurate Mermaid diagrams are documented in the [architecture index](Diagram/README.md).
 
-| Diagram | Diagram |
+| Diagram A | Diagram B |
 | --- | --- |
 | [System architecture](Diagram/01-system-architecture.md) | [Deployment architecture](Diagram/02-deployment-architecture.md) |
 | [Component diagram](Diagram/03-component-diagram.md) | [Use case diagram](Diagram/04-use-case-diagram.md) |

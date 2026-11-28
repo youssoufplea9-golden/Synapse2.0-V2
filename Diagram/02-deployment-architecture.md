@@ -31,6 +31,10 @@ flowchart TB
     App -->|"ML_SERVICE_URL<br/>http://ml-api:8000"| ML
     App -->|"REDIS_URL<br/>redis:6379"| Redis
     App -->|"HTTPS using Supabase URL/key"| Supabase
+    App -. "depends_on: ml-api healthy" .-> ML
+    App -. "depends_on: redis healthy" .-> Redis
+    Nginx -. "depends_on: app healthy" .-> App
+    Certbot -. "depends_on: nginx started" .-> Nginx
 
     Redis --- RedisData
     ML --- ModelMount
@@ -46,3 +50,5 @@ flowchart TB
 `app` waits for healthy `redis` and `ml-api`; `nginx` waits for a healthy `app`. Only Nginx publishes host ports. The ML model bind mount defaults to `./ml-service/models` and is read-only. Certbot shares certificate and webroot volumes with Nginx but has no explicit membership in `synapse-network`. Local Supabase services are started separately with the Supabase CLI.
 
 The `ml-api` healthcheck calls `/health/live`; it confirms process liveness, not model readiness. Missing or invalid model artifacts do not prevent the Compose services from starting.
+
+Dotted arrows denote Compose `depends_on` ordering/health conditions, not application traffic. Certbot shares volumes with Nginx but is not attached to `synapse-network`.
