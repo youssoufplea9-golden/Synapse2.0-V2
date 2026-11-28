@@ -2,10 +2,6 @@
   <img src="docs/assets/synapse-brain-loop.gif" alt="A detailed 3D human brain rotating through a full 360-degree turn under cool blue and cyan lighting" width="800">
   <br>
   <h1>SYNAPSE 2.0</h1>
-  <p><strong>Brain MRI Research Workspace</strong></p>
-  <p>Thoughtful imaging workflows for academic neuroscience research, with a continuously rotating 3D anatomical brain.</p>
-  <p><sub>3D model by <a href="https://3d.nih.gov/entries/20960?version=1">Human Reference Atlas</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub></p>
-  <p><sub>NEUROSCIENCE &nbsp;·&nbsp; MEDICAL IMAGING &nbsp;·&nbsp; MACHINE LEARNING</sub></p>
 </div>
 
 ---
