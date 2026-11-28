@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="180" viewBox="0 0 960 180" role="img" aria-labelledby="title description">
+  <title id="title">Synapse neural network</title>
+  <desc id="description">A quiet cyan network of connected nodes on a deep navy field.</desc>
+  <rect width="960" height="180" rx="18" fill="#081322"/>
+  <g fill="none" stroke="#38bdf8" stroke-opacity=".3" stroke-width="1.5">
+    <path d="M75 95 190 45 300 82 415 35 530 75 650 38 770 85 880 48"/>
+    <path d="M75 95 190 138 300 82 415 144 530 75 650 133 770 85 880 128"/>
+    <path d="M190 45 190 138M300 82 415 35M300 82 415 144M530 75 650 38M530 75 650 133M770 85 880 48M770 85 880 128"/>
+    <path d="M190 45 300 82 415 144 530 75 650 38 770 85"/>
+  </g>
+  <g fill="#a5f3fc">
+    <circle cx="75" cy="95" r="4"/>
+    <circle cx="190" cy="45" r="4"/>
+    <circle cx="190" cy="138" r="4"/>
+    <circle cx="300" cy="82" r="5"/>
+    <circle cx="415" cy="35" r="4"/>
+    <circle cx="415" cy="144" r="4"/>
+    <circle cx="530" cy="75" r="5"/>
+    <circle cx="650" cy="38" r="4"/>
+    <circle cx="650" cy="133" r="4"/>
+    <circle cx="770" cy="85" r="5"/>
+    <circle cx="880" cy="48" r="4"/>
+    <circle cx="880" cy="128" r="4"/>
+  </g>
+  <g fill="#22d3ee" fill-opacity=".12">
+    <circle cx="300" cy="82" r="18"/>
+    <circle cx="530" cy="75" r="22"/>
+    <circle cx="770" cy="85" r="18"/>
+  </g>
+  <circle r="3" fill="#cffafe">
+    <animateMotion dur="7s" repeatCount="indefinite" path="M75 95 190 45 300 82 415 35 530 75 650 133 770 85 880 48"/>
+  </circle>
+</svg>

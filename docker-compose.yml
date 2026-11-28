@@ -1,0 +1,151 @@
+# ============================================================
+# SYNAPSE — Docker Compose (Development)
+# ============================================================
+# Services: Next.js App, Redis, Nginx
+# Usage:    docker compose up -d
+# ============================================================
+
+services:
+  # ----------------------------------------------------------
+  # Next.js Application
+  # ----------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}
+        - NEXT_PUBLIC_SUPABASE_ANON_KEY=${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+    container_name: synapse-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - REDIS_URL=redis://redis:6379
+      - ML_SERVICE_URL=http://ml-api:8000
+    expose:
+      - "3000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      ml-api:
+        condition: service_healthy
+    networks:
+      - synapse-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ----------------------------------------------------------
+  # Private MRI inference service
+  # ----------------------------------------------------------
+  ml-api:
+    build:
+      context: ./ml-service
+      dockerfile: Dockerfile
+    container_name: synapse-ml-api
+    restart: unless-stopped
+    environment:
+      - ML_MODEL_DIR=/models
+      - ML_DEVICE=${ML_DEVICE:-auto}
+    volumes:
+      - ${SYNAPSE_MODELS_PATH:-./ml-service/models}:/models:ro
+    expose:
+      - "8000"
+    networks:
+      - synapse-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  # ----------------------------------------------------------
+  # Redis (Caching, Rate Limiting, Session Store)
+  # ----------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: synapse-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --appendonly yes
+      --appendfsync everysec
+      --requirepass ${REDIS_PASSWORD:-synapse_redis_dev}
+    volumes:
+      - redis-data:/data
+    expose:
+      - "6379"
+    networks:
+      - synapse-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-synapse_redis_dev}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ----------------------------------------------------------
+  # Nginx (Reverse Proxy, SSL, Rate Limiting)
+  # ----------------------------------------------------------
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: synapse-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - certbot-etc:/etc/letsencrypt:ro
+      - certbot-var:/var/lib/letsencrypt
+      - webroot:/var/www/certbot
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - synapse-network
+
+  # ----------------------------------------------------------
+  # Certbot (SSL Certificate Management)
+  # ----------------------------------------------------------
+  certbot:
+    image: certbot/certbot:latest
+    container_name: synapse-certbot
+    volumes:
+      - certbot-etc:/etc/letsencrypt
+      - certbot-var:/var/lib/letsencrypt
+      - webroot:/var/www/certbot
+    depends_on:
+      - nginx
+    # Renew certificates — run via cron or `docker compose run certbot renew`
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do sleep 12h & wait $${!}; certbot renew --webroot -w /var/www/certbot --quiet; done'"
+
+# ----------------------------------------------------------
+# Volumes
+# ----------------------------------------------------------
+volumes:
+  redis-data:
+    driver: local
+  certbot-etc:
+    driver: local
+  certbot-var:
+    driver: local
+  webroot:
+    driver: local
+
+# ----------------------------------------------------------
+# Networks
+# ----------------------------------------------------------
+networks:
+  synapse-network:
+    driver: bridge
