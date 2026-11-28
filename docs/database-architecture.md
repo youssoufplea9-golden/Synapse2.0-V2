@@ -2,55 +2,13 @@
 
 ## Overview
 
-Synapse uses a **multi-tenant PostgreSQL** schema running on Supabase. Every row of application data is scoped to an organization (tenant), and access is enforced at the database level via **Row Level Security (RLS)** policies backed by **JWT custom claims**.
+Synapse uses a **multi-tenant PostgreSQL** schema running on Supabase. Organization-owned rows are scoped to a tenant, while profiles and notifications have user-level access patterns. Access is enforced with **Row Level Security (RLS)** policies and role checks. The SQL migrations are the schema source of truth.
 
 ---
 
 ## Entity Relationship Diagram
 
-```
-┌──────────────────┐
-│   auth.users     │──────────────────┐
-└────────┬─────────┘                  │
-         │ 1:1                        │
-┌────────▼─────────┐                  │
-│    profiles       │                  │
-│ · is_platform_admin                  │
-│ · full_name       │                  │
-│ · avatar_url      │                  │
-└────────┬─────────┘                  │
-         │ 1:N                        │
-┌────────▼──────────────────┐         │
-│  organization_members     │         │
-│ · role (app_role ENUM)    │◄────────┘
-│ · org_id                  │
-└────────┬──────────────────┘
-         │ N:1
-┌────────▼─────────┐    1:N    ┌────────────────┐
-│  organizations    │──────────►│     teams       │
-│ · name, slug      │          │ · identifier    │
-│ · billing_email   │          └────────┬────────┘
-│ · metadata (JSONB)│                   │ 1:N
-└────────┬─────────┘          ┌────────▼────────┐
-         │ 1:N                │  team_members    │
-         │                    └─────────────────┘
-┌────────▼─────────┐
-│    projects       │    1:N    ┌────────────────┐
-│ · identifier      │──────────►│    sprints      │
-│ · task_counter    │          │ · status, dates │
-│ · lead_id         │          └─────────────────┘
-└────────┬─────────┘
-         │ 1:N
-┌────────▼─────────┐    N:N    ┌────────────────┐
-│     tasks         │──────────►│  task_labels    │──► labels
-│ · identifier      │          └────────────────┘
-│ · status, priority│    1:N    ┌────────────────┐
-│ · position        │──────────►│ task_comments   │
-│ · parent_task_id  │          └────────────────┘
-└──────────────────┘
-
-Also: invitations, notifications, audit_logs
-```
+See the complete [migration-derived database ERD](../Diagram/06-database-erd.md). It includes all application tables and the referenced Supabase-managed `auth.users` key. MRI file objects are stored in the private `mri-scans` bucket; `mri_analyses.storage_path` is not a SQL foreign key.
 
 ---
 
@@ -58,31 +16,7 @@ Also: invitations, notifications, audit_logs
 
 ### Authentication Flow
 
-```
-User Login → Supabase Auth → JWT Issued
-                                │
-                          ┌─────▼─────┐
-                          │ JWT Claims │
-                          │ app_metadata:
-                          │   org_roles: {
-                          │     "uuid1": "org_admin",
-                          │     "uuid2": "member"
-                          │   }
-                          │   is_super_admin: false
-                          └─────┬─────┘
-                                │
-                          ┌─────▼─────┐
-                          │ RLS Policy │
-                          │ authorize( │
-                          │   role,    │
-                          │   org_id)  │
-                          └─────┬─────┘
-                                │
-                          ┌─────▼─────┐
-                          │ Data      │
-                          │ Returned  │
-                          └───────────┘
-```
+Authentication and authorization paths are summarized in the [system architecture](../Diagram/01-system-architecture.md) and [use case diagram](../Diagram/04-use-case-diagram.md). Supabase sessions identify the caller; organization membership and RLS policies govern access to rows and private MRI objects.
 
 ### Role Hierarchy
 
@@ -121,6 +55,9 @@ When `organization_members` rows are INSERT/UPDATE/DELETE'd:
 | invitations | org_admin+ | org_admin+ | org_admin+ | org_admin+ |
 | notifications | Own only | Service role | Own (mark read) | Own |
 | audit_logs | org_admin+ | Service role | ✗ | ✗ |
+| mri_analyses | Org members | Org members (own user id) | Owner or manager+ | Owner or org_admin+ |
+
+The private `mri-scans` bucket separately allows organization members to read, the object owner to insert, and the owner or organization administrator to delete.
 
 ---
 

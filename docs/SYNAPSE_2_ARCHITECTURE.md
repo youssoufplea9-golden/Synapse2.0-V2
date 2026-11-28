@@ -2,29 +2,9 @@
 
 ## Runtime components
 
-```mermaid
-flowchart LR
-    Browser["Researcher browser"]
-    Proxy["Nginx reverse proxy"]
-    Web["Next.js application and API"]
-    Auth["Supabase Auth"]
-    DB[("Supabase PostgreSQL\nRLS-protected metadata")]
-    Store[("Private Supabase Storage\nMRI source files")]
-    ML["Private FastAPI MRI service"]
-    Weights[("Optional model checkpoints\nread-only mount")]
-    Eval[("Optional evaluation report\nread-only mount")]
+See the [system architecture](../Diagram/01-system-architecture.md), [deployment architecture](../Diagram/02-deployment-architecture.md), and [component diagram](../Diagram/03-component-diagram.md).
 
-    Browser -->|HTTPS| Proxy
-    Proxy --> Web
-    Web -->|session validation| Auth
-    Web -->|organization-scoped queries| DB
-    Web -->|authorized upload/download| Store
-    Web -->|internal HTTP; no browser access| ML
-    ML --> Weights
-    ML --> Eval
-```
-
-Supabase remains the identity, authorization, metadata, and source-file authority. The model service is isolated from public browser traffic and is not required for authentication, upload history, or source-file access. Redis remains available for the existing application infrastructure.
+Supabase remains the identity, authorization, metadata, and source-file authority. The model service is isolated from public browser traffic and is not required for authentication, upload history, or source-file access. Redis is provisioned in Compose and has client utilities, but no production call sites currently use them.
 
 ## Upload and analysis flow
 
@@ -39,7 +19,7 @@ Supabase remains the identity, authorization, metadata, and source-file authorit
 
 - The FastAPI service is internal-only in Compose (`expose`, no published host port) and has no end-user authentication. Keep it on a private application network.
 - Uploads to the service are capped at 100 MiB and 2 million decoded pixels/voxels. Supported formats are JPEG, PNG, DICOM, NIfTI, and compressed NIfTI. NIfTI navigation uses the stored third axis; the service does not claim orientation normalization or resampling.
-- The model registry loads checkpoints once at startup. Adding or replacing artifacts requires restarting the service. Missing artifacts do not prevent the liveness check or Compose startup, but model-specific inference returns unavailable.
+- The model registry lazily loads each model on its first readiness or inference request and caches its status for the process lifetime. Restart the service after changing artifacts that have already been checked. Missing artifacts do not prevent the liveness check or Compose startup, but model-specific inference returns unavailable.
 - `/v1/models` reports readiness. `/v1/evaluation` serves only reports whose task, metrics, held-out split metadata, and checkpoint SHA-256 match the loaded model; missing reports are unavailable and malformed/stale reports are rejected.
 - Evaluation scripts compute metrics from researcher-provided labeled manifests. Dataset names, versions, and held-out split declarations are inputs, not independently verified provenance or validation.
 - The default Python image uses CPU-only PyTorch. GPU deployment requires a separately compatible CUDA-enabled dependency build and device configuration.

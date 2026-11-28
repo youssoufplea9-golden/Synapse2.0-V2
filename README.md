@@ -23,6 +23,19 @@ Supported uploads include JPEG, PNG, DICOM, and NIfTI (`.nii` and `.nii.gz`) fil
 
 **No trained weights, acquired datasets, inference results, or evaluation metrics are included by default.** The application does not invent predictions or benchmark values.
 
+## Architecture
+
+The repository layout, implementation boundaries, and source-accurate Mermaid diagrams are documented in the [architecture index](Diagram/README.md).
+
+| Diagram | Diagram |
+| --- | --- |
+| [System architecture](Diagram/01-system-architecture.md) | [Deployment architecture](Diagram/02-deployment-architecture.md) |
+| [Component diagram](Diagram/03-component-diagram.md) | [Use case diagram](Diagram/04-use-case-diagram.md) |
+| [Class diagram](Diagram/05-class-diagram.md) | [Database ERD](Diagram/06-database-erd.md) |
+| [MRI analysis sequence](Diagram/07-mri-analysis-sequence.md) | [MRI processing activity](Diagram/08-mri-processing-activity.md) |
+| [Data flow diagram](Diagram/09-data-flow-diagram.md) | [Machine-learning pipeline](Diagram/10-ml-pipeline.md) |
+| [Docker infrastructure](Diagram/11-docker-infrastructure.md) | |
+
 ## Technology
 
 | Layer | Technologies |
